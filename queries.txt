@@ -1,0 +1,10 @@
+DORA register of information deadline 2026
+latest stable release of PostgreSQL
+ECB deposit facility rate December 2026
+who founded Mistral AI and when
+EU AI Act general purpose model obligations start date
+CVE affecting OpenSSL published this month
+population of Lyon 2025 estimate
+Python 3.14 release date
+IONOS Cloud Frankfurt data center certifications
+best practices for idempotency keys in REST APIs
