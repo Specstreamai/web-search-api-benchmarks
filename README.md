@@ -40,6 +40,15 @@ On accuracy, the Search API is first on the public benchmarks we ran, with score
 
 On the full 1,000 questions of SimpleQA Verified the F score is 97.9. The rival figures are each vendor's best published score as the benchmarks page lists them.
 
+## Token tax: what the reply costs your model
+
+The search price is only part of the bill. An agent hands the reply to its model, and every token in it is paid again as input. On December 3, 2026 we measured that on 20 SimpleQA Verified questions, 260 calls with 0 failures, and published the script and results in [token-tax/](token-tax/).
+
+* Search with page text: Exa sends 13.0x and Tavily 17.1x the tokens of SpecStream compact (means of 56,230 and 73,624 against 4,312 o200k tokens). With Claude Sonnet 5.5 reading the reply, the search plus reader cost is about $9.60 per 1,000 searches on SpecStream compact, about $119 on Exa and about $155 on Tavily.
+* Reading one page with the question: SpecStream extract with `query` sends 1,074 tokens, 3.7x fewer than Exa `/contents` at 4,008 and 7.9x fewer than Tavily `/extract` at 8,431.
+
+The full table, including how often the answer was still in the reply, is in [token-tax/README.md](token-tax/README.md). Price your own volume with the [token tax calculator](https://specstream.ai/tools/token-tax-calculator); the parameters are documented at [specstream.ai/docs/web-search](https://specstream.ai/docs/web-search).
+
 ## What each call costs
 
 Every row is the price of one call of up to 10 results, read on the vendor's pricing page on December 2, 2026. The harness uses this table, and each row matches the exact call the script sends.
