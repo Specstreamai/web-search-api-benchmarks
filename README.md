@@ -382,6 +382,13 @@ SPECSTREAM_API_KEY=... python migrations/tavily_to_specstream.py "EU AI Act gene
 * `serpapi_to_specstream.py`
 * `brave_to_specstream.py`
 
+Moving off Google Custom Search before January 1, 2027:
+
+* Find every call in a codebase: `pip install google-cse-migrator` then `google-cse-migrator .` ([PyPI](https://pypi.org/project/google-cse-migrator/)), or `npx @specstream/google-cse-migrator .` ([npm](https://www.npmjs.com/package/@specstream/google-cse-migrator))
+* Paste your code, get it migrated: [specstream.ai/tools/google-cse-migrator](https://specstream.ai/tools/google-cse-migrator)
+
+Put your own volumes into the [token tax calculator](https://specstream.ai/tools/token-tax-calculator). For a load test, $49 once buys 80,000 fast searches that never expire: [specstream.ai/deals](https://specstream.ai/deals).
+
 ## Tests
 
 `python -m pytest -q` runs offline with canned replies in each vendor's documented shape: every script compiles, each migration sends its call to SpecStream with the key where the vendor puts it and reads the vendor's reply, each provider builds and parses its call, keys are redacted, and the summary math holds.
