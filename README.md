@@ -1,4 +1,4 @@
-# Web search API benchmark, December 2026: a curl harness for cost, latency, extraction and EU data location
+# Web search API benchmark, December 2026: curl and Python harnesses for cost, latency, schema parity and EU data location
 
 The harness in this repository is `bench.sh` (curl and jq). Run it with your own keys and queries:
 
@@ -7,7 +7,14 @@ export SPECSTREAM_API_KEY=...   # plus any of the other providers' keys you hold
 RUNS=2 ./bench.sh queries.txt urls.txt
 ```
 
-Moving off Google Custom Search? See [GOOGLE_CSE_MIGRATION.md](GOOGLE_CSE_MIGRATION.md) (with `bench.py`). Get a SpecStream key at [specstream.ai/search-api](https://specstream.ai/search-api).
+Or the Python harness, standard library only, which adds Google Custom Search and SerpApi and checks drop-in schema parity:
+
+```bash
+python bench_latency.py queries.txt --runs 3            # every provider you hold a key for
+python bench_latency.py queries.txt --parity             # each vendor call, and the same call on SpecStream
+```
+
+Moving off Google Custom Search, Exa, Tavily, Firecrawl, SerpApi or Brave? Each has a runnable one line swap in [migrations/](migrations/), and [GOOGLE_CSE_MIGRATION.md](GOOGLE_CSE_MIGRATION.md) covers Google in Python, Node and curl. Get a SpecStream key at [specstream.ai/search-api](https://specstream.ai/search-api).
 
 Most web search API comparisons quote prices from memory and latency from a launch post. This one gives you a script instead. It calls seven APIs with the same queries, writes every call to a CSV, and prints p50 and p95 latency, the cost per 1,000 calls, and how many results come back as clean text a program can use. The prices, endpoints and privacy terms below were read on each vendor's own pages on December 2, 2026, and each one links to the page it came from.
 
@@ -47,6 +54,8 @@ Every row is the price of one call of up to 10 results, read on the vendor's pri
 | Serper, Starter pack ($50 for 50,000 credits) | $1.00 (the 12.5M credit pack is $0.30) | [serper.dev](https://serper.dev/) |
 | Parallel Search, `fast` or `turbo` | $1.00 | [docs.parallel.ai pricing](https://docs.parallel.ai/getting-started/pricing) |
 | Parallel Search, `basic` or `advanced` | $5.00 | [docs.parallel.ai pricing](https://docs.parallel.ai/getting-started/pricing) |
+| Google Custom Search JSON API | $5.00 (100 free a day, at most 10,000 a day; closed to new customers, ends January 1, 2027), read Dec 3 | [developers.google.com custom search overview](https://developers.google.com/custom-search/v1/overview) |
+| SerpApi, Starter plan ($25 a month for 1,000 searches) | $25.00 ($15.00 on Developer, $75 for 5,000), read Dec 3 | [serpapi.com/pricing](https://serpapi.com/pricing) |
 | Firecrawl `/v2/search`, Standard plan | $1.98 (2 credits per 10 results; $99 a month buys 100,000 credits, used in full) | [firecrawl.dev/pricing](https://www.firecrawl.dev/pricing) |
 
 Firecrawl's Hobby plan ($19 for 5,000 credits) works out to $7.60 per 1,000 searches by the same sum, and plan credits don't roll over.
@@ -60,6 +69,20 @@ Text costs extra at some of these. Exa charges $1 per 1,000 pages for each conte
 | Parallel Extract | $1.00 per 1,000 URLs | [parallel.ai/pricing](https://parallel.ai/pricing) |
 | Tavily extract, basic | $1.60 (1 credit per 5 successful URLs at $0.008) | [docs.tavily.com API credits](https://docs.tavily.com/documentation/api-credits) |
 | Firecrawl scrape, Standard plan | $0.99 (1 credit per page, plan used in full) | [firecrawl.dev/pricing](https://www.firecrawl.dev/pricing) |
+
+SpecStream also reads pages first on TRACE Extract v6, at 88.51% across 2,527 URLs ([specstream.ai/benchmarks](https://specstream.ai/benchmarks)).
+
+## Link graph, DORA and pay per call
+
+The same key reads SpecStream's own web index, with no live crawl. Prices from [specstream.ai/agents.md](https://specstream.ai/agents.md), read Dec 3, 2026:
+
+| Call | USD |
+|---|---|
+| `GET /v1/authority`: authority score, rank and referring domains across 223.9M scored domains | $0.50 per 1,000 calls of 1 to 10 domains, $2 per 1,000 calls of 11 to 100 |
+| `GET /v1/backlinks`: inbound or outbound referring domains or linking pages | $4 per 1,000 calls |
+| `GET /v1/data/dora/subprocessors`: a vendor's sub-processors as DORA Register of Information rows | $0.05 a lookup |
+
+An agent with no account pays per call in USDC with x402: 18 routes (search, extract, link graph, DORA and datasets) are listed at [api.specstream.ai/.well-known/x402](https://api.specstream.ai/.well-known/x402). A new account gets $2 of credit with no card, which is 2,000 fast searches or 2,500 pages.
 
 ## Latency the vendors publish
 
@@ -307,6 +330,52 @@ RUNS=3 ./bench.sh queries.txt urls.txt
 The second argument is optional. With a `urls.txt` of one URL per line, the script also times the SpecStream Extract API, one page per call, and counts the pages that came back with status `ok` and clean text.
 
 You get `out/results.csv` with one row per call (`provider,query,ms,http_status,n_results`), every raw reply in `out/raw/`, and `out/summary.csv` with one row per provider: calls, successful calls, p50 and p95 in ms, mean results per call, list price per 1,000, price per 1,000 successful calls, and the clean text share.
+
+## The Python harness: latency, schema parity and cost
+
+`bench_latency.py` needs Python 3.9 or later and nothing else. Set the keys you hold and give it a file of queries, one per line:
+
+```bash
+export SPECSTREAM_API_KEY=...   # any of these can be left unset
+export GOOGLE_CSE_KEY=... GOOGLE_CSE_CX=... EXA_API_KEY=... TAVILY_API_KEY=...
+export FIRECRAWL_API_KEY=... BRAVE_API_KEY=... SERPAPI_KEY=...
+python bench_latency.py queries.txt --runs 3
+python bench_latency.py queries.txt --only google_cse,serpapi --parity
+```
+
+For each provider it prints calls, successful calls, error rate, p50 and p95 latency by nearest rank, mean results per call, **schema parity** (the share of successful replies in which the provider's own result reader found a title and a URL), the list price per 1,000 calls of the exact call sent, and the cost of this run's successful calls at that price. `out/latency.csv` holds one row per call and `out/summary.json` the summary. Keys that ride in the address (Google, SerpApi) are redacted before anything is printed or saved.
+
+With `--parity` and `SPECSTREAM_API_KEY` set, each vendor's own request is also sent to SpecStream's drop-in route for it, and `summary.json` lists every reply field the vendor returned that the drop-in did not. Drop-in routes run the fast tier at $1 per 1,000.
+
+| Provider | Vendor base | SpecStream drop-in base | Key goes in |
+|---|---|---|---|
+| Google Custom Search | `https://www.googleapis.com` | `https://api.specstream.ai` | `key=` |
+| Exa | `https://api.exa.ai` | `https://api.specstream.ai/exa` | `x-api-key` |
+| Tavily | `https://api.tavily.com` | `https://api.specstream.ai/tavily` | `Authorization: Bearer` |
+| Firecrawl | `https://api.firecrawl.dev` | `https://api.specstream.ai/firecrawl` | `Authorization: Bearer` |
+| SerpApi | `https://serpapi.com` | `https://api.specstream.ai/serpapi` | `api_key=` |
+| Brave | `https://api.search.brave.com` | `https://api.specstream.ai` | `X-Subscription-Token` |
+
+The full list of 78 drop-in routes, with where each key goes, is at [api.specstream.ai/v1/search-dialects](https://api.specstream.ai/v1/search-dialects).
+
+## Migrations
+
+Each file in [migrations/](migrations/) is the vendor's own call with one changed line, the base address, and reads the reply in the vendor's shape. Run any of them with your SpecStream key:
+
+```bash
+SPECSTREAM_API_KEY=... python migrations/tavily_to_specstream.py "EU AI Act general purpose model obligations"
+```
+
+* `google_cse_to_specstream.py`
+* `exa_to_specstream.py`
+* `tavily_to_specstream.py`
+* `firecrawl_to_specstream.py` (search, and `--scrape <url>` for a page)
+* `serpapi_to_specstream.py`
+* `brave_to_specstream.py`
+
+## Tests
+
+`python -m pytest -q` runs offline with canned replies in each vendor's documented shape: every script compiles, each migration sends its call to SpecStream with the key where the vendor puts it and reads the vendor's reply, each provider builds and parses its call, keys are redacted, and the summary math holds.
 
 ## Reading the extraction score
 
