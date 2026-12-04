@@ -418,3 +418,13 @@ The Extract API returns `data.results[]` with `url`, `status`, `title`, `text` (
 If you run the harness, I'd like to see the `summary.csv`, whatever it shows. Mail it to tarek@specstream.ai with the region you ran it from. SpecStream keys are made under Agents & API in the workspace at [specstream.ai/workspace/keys](https://specstream.ai/workspace/keys), and the full API reference is at [specstream.ai/agents.md](https://specstream.ai/agents.md).
 
 API docs used for each call, read Dec 2, 2026: [SpecStream](https://specstream.ai/agents.md), [Exa search](https://exa.ai/docs/reference/search), [Tavily search](https://docs.tavily.com/documentation/api-reference/endpoint/search), [Brave web search](https://api-dashboard.search.brave.com/app/documentation/web-search/get-started), [Serper playground](https://serper.dev/playground), [Parallel search](https://docs.parallel.ai/api-reference/search-beta/search), [Firecrawl search](https://docs.firecrawl.dev/api-reference/endpoint/search).
+
+## Related data and plans
+
+* Side by side: [SerpApi alternative](https://specstream.ai/alternatives/serpapi), [Exa alternative](https://specstream.ai/alternatives/exa), [Tavily alternative](https://specstream.ai/alternatives/tavily), [Firecrawl alternative](https://specstream.ai/alternatives/firecrawl)
+* Open samples with DOIs: [SpecStream tools](https://zenodo.org/records/23904369) and [Open Web Authority 100K](https://zenodo.org/records/24798026)
+* API reference, quickstarts and the MCP server: [specstream.ai/docs](https://specstream.ai/docs)
+* Every request ready to run in Postman: [SpecStream API collection](https://www.postman.com/specstream-9463290/specstream/collection/b1o0cmn/specstream-api)
+* Ready datasets searched in plain words: [dataset finder](https://specstream.ai/tools/dataset-finder)
+* Current offers: [specstream.ai/deals](https://specstream.ai/deals)
+* Monthly plans: Starter $49, Growth $199 and Scale $499, each fee paid back as API credit; Enterprise from $2,500 a month. Every new account starts with $2 of credit, no card: [specstream.ai/pricing](https://specstream.ai/pricing)
